@@ -1,0 +1,123 @@
+---
+import BaseLayout from "@web/layouts/BaseLayout.astro";
+import PropertyCard from "@web/components/public/PropertyCard.astro";
+import { getDb } from "@server/config/env";
+import { filterSchema, listNeighborhoods, listProperties } from "@server/modules/properties";
+
+const params = Object.fromEntries(Astro.url.searchParams.entries());
+const parsed = filterSchema.safeParse(params);
+const filters = parsed.success ? parsed.data : { page: 1 };
+
+const db = getDb(Astro);
+const neighborhoods = await listNeighborhoods(db);
+const { items, total, page, pageSize } = await listProperties(db, {
+  type: filters.type || undefined,
+  purpose: filters.purpose || undefined,
+  neighborhood: filters.neighborhood || undefined,
+  minPrice: filters.minPrice,
+  maxPrice: filters.maxPrice,
+  bedrooms: filters.bedrooms,
+  q: filters.q,
+  page: filters.page,
+  pageSize: 9,
+});
+
+const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+function pageHref(p: number) {
+  const sp = new URLSearchParams(Astro.url.searchParams);
+  sp.set("page", String(p));
+  return `/imoveis?${sp.toString()}`;
+}
+---
+
+<BaseLayout
+  title="Imóveis | Chaves Imóveis"
+  description="Catálogo de casas, apartamentos, terrenos e imóveis comerciais em Conceição do Mato Dentro, MG."
+>
+  <main id="conteudo" class="wrap py-10 md:py-16">
+    <div class="mb-8">
+      <div class="kicker mb-3">Catálogo</div>
+      <h1 class="font-serif text-[clamp(42px,5vw,82px)] leading-tight tracking-tight">Imóveis</h1>
+      <p class="mt-3 text-texto">{total} {total === 1 ? "resultado" : "resultados"}</p>
+    </div>
+
+    <form class="mb-10 grid gap-3 rounded-lg border border-linha bg-white p-4 md:grid-cols-6" method="get">
+      <label class="text-sm md:col-span-1">
+        <span class="mb-1 block text-[11px] uppercase tracking-wider text-texto">Tipo</span>
+        <select name="type" class="w-full border-0 bg-transparent font-semibold">
+          <option value="">Todos</option>
+          <option value="casa" selected={filters.type === "casa"}>Casa</option>
+          <option value="apartamento" selected={filters.type === "apartamento"}>Apartamento</option>
+          <option value="terreno" selected={filters.type === "terreno"}>Terreno</option>
+          <option value="comercial" selected={filters.type === "comercial"}>Comercial</option>
+        </select>
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-[11px] uppercase tracking-wider text-texto">Finalidade</span>
+        <select name="purpose" class="w-full border-0 bg-transparent font-semibold">
+          <option value="">Todas</option>
+          <option value="venda" selected={filters.purpose === "venda"}>Venda</option>
+          <option value="aluguel" selected={filters.purpose === "aluguel"}>Aluguel</option>
+        </select>
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-[11px] uppercase tracking-wider text-texto">Bairro</span>
+        <select name="neighborhood" class="w-full border-0 bg-transparent font-semibold">
+          <option value="">Todos</option>
+          {neighborhoods.map((n) => (
+            <option value={n} selected={filters.neighborhood === n}>{n}</option>
+          ))}
+        </select>
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-[11px] uppercase tracking-wider text-texto">Preço máx.</span>
+        <input type="number" name="maxPrice" min="0" value={filters.maxPrice ?? ""} class="w-full border-0 bg-transparent font-semibold" placeholder="Qualquer" />
+      </label>
+      <label class="text-sm">
+        <span class="mb-1 block text-[11px] uppercase tracking-wider text-texto">Quartos</span>
+        <select name="bedrooms" class="w-full border-0 bg-transparent font-semibold">
+          <option value="">Qualquer</option>
+          <option value="1" selected={filters.bedrooms === 1}>1+</option>
+          <option value="2" selected={filters.bedrooms === 2}>2+</option>
+          <option value="3" selected={filters.bedrooms === 3}>3+</option>
+          <option value="4" selected={filters.bedrooms === 4}>4+</option>
+        </select>
+      </label>
+      <div class="flex items-end">
+        <button type="submit" class="btn btn-gold w-full">Filtrar</button>
+      </div>
+    </form>
+
+    {
+      items.length ? (
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {items.map((property, i) => (
+            <PropertyCard property={property} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div class="py-8">
+          <p class="mb-4 text-texto">Nenhum imóvel combina com esses filtros.</p>
+          <a href="/imoveis" class="btn btn-navy">Ver todos os imóveis</a>
+        </div>
+      )
+    }
+
+    {
+      totalPages > 1 && (
+        <nav class="mt-10 flex flex-wrap items-center gap-2" aria-label="Paginação">
+          {page > 1 && (
+            <a class="btn border border-linha bg-white" href={pageHref(page - 1)}>Anterior</a>
+          )}
+          <span class="px-3 text-sm text-texto">
+            Página {page} de {totalPages}
+          </span>
+          {page < totalPages && (
+            <a class="btn border border-linha bg-white" href={pageHref(page + 1)}>Próxima</a>
+          )}
+        </nav>
+      )
+    }
+  </main>
+</BaseLayout>

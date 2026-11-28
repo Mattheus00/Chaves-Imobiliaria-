@@ -1,0 +1,12 @@
+# Credenciais locais do admin para db:seed. Preencha apenas em .dev.vars.
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+
+# WhatsApp (somente dígitos, com DDI). Ex.: 5531999999999
+PUBLIC_WHATSAPP_NUMBER=
+
+# Segredo para assinar CSRF (qualquer string longa e aleatória)
+CSRF_SECRET=
+
+# URL pública do site (usada no sitemap e Open Graph)
+PUBLIC_SITE_URL=http://localhost:4321

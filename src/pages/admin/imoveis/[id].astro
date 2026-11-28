@@ -1,0 +1,59 @@
+---
+import AdminLayout from "@web/layouts/AdminLayout.astro";
+import PropertyForm from "@web/components/admin/PropertyForm";
+import { getDb } from "@server/config/env";
+import { getPropertyById } from "@server/modules/properties";
+import { mediaUrl } from "@web/lib/format";
+import type {
+  PropertyPurpose,
+  PropertyStatus,
+  PropertyType,
+} from "@shared/dto";
+
+const id = Astro.params.id!;
+const result = await getPropertyById(getDb(Astro), id);
+
+if (!result) {
+  return Astro.redirect("/admin");
+}
+
+const { property, photos } = result;
+const csrfToken = Astro.locals.csrfToken;
+---
+
+<AdminLayout title={`Editar ${property.title} | Admin`}>
+  <div class="mb-8">
+    <div class="kicker mb-2">Cadastro</div>
+    <h1 class="font-serif text-[clamp(36px,4vw,56px)] tracking-tight text-primary">
+      Editar imóvel
+    </h1>
+  </div>
+  <PropertyForm
+    client:load
+    csrfToken={csrfToken}
+    initial={{
+      id: property.id,
+      title: property.title,
+      slug: property.slug,
+      description: property.description,
+      type: property.type as PropertyType,
+      purpose: property.purpose as PropertyPurpose,
+      price: property.price,
+      neighborhood: property.neighborhood,
+      city: property.city,
+      bedrooms: property.bedrooms,
+      bathrooms: property.bathrooms,
+      parking: property.parking,
+      areaM2: property.areaM2,
+      status: property.status as PropertyStatus,
+      featured: property.featured,
+    }}
+    photos={photos.map((p) => ({
+      id: p.id,
+      r2Key: p.r2Key,
+      position: p.position,
+      isCover: p.isCover,
+      url: mediaUrl(p.r2Key),
+    }))}
+  />
+</AdminLayout>

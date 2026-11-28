@@ -1,0 +1,56 @@
+---
+import AdminLayout from "@web/layouts/AdminLayout.astro";
+import AdminFrame from "@web/components/admin/AdminFrame";
+import PropertyDashboard from "@web/components/admin/PropertyDashboard";
+import { getDb } from "@server/config/env";
+import { listAdminProperties } from "@server/modules/properties";
+import type { PropertyStatus, PropertyType, PropertyPurpose } from "@shared/dto";
+
+const db = getDb(Astro);
+
+let rawItems: Awaited<ReturnType<typeof listAdminProperties>> = [];
+let loadError: string | null = null;
+
+try {
+  rawItems = await listAdminProperties(db);
+} catch (err) {
+  console.error("[admin] falha ao carregar imóveis", err);
+  loadError = "Não foi possível carregar os imóveis. Recarregue a página.";
+}
+
+const items = rawItems.map((item) => ({
+  id: String(item.id),
+  title: String(item.title),
+  slug: String(item.slug),
+  type: item.type as PropertyType,
+  purpose: item.purpose as PropertyPurpose,
+  price: Number(item.price),
+  neighborhood: String(item.neighborhood),
+  bedrooms: Number(item.bedrooms),
+  bathrooms: Number(item.bathrooms),
+  areaM2: Number(item.areaM2),
+  status: item.status as PropertyStatus,
+  featured: Boolean(item.featured),
+  coverKey: item.coverKey ? String(item.coverKey) : null,
+  photoCount: Number(item.photoCount ?? 0),
+}));
+
+const csrfToken = Astro.locals.csrfToken;
+---
+
+<AdminLayout title="Painel | Admin Chaves Imóveis">
+  <Fragment slot="dashboard">
+    {
+      loadError ? (
+        <AdminFrame>
+          <h1 class="sr-only">Imóveis</h1>
+          <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            {loadError}
+          </p>
+        </AdminFrame>
+      ) : (
+        <PropertyDashboard client:load items={items} csrfToken={csrfToken} />
+      )
+    }
+  </Fragment>
+</AdminLayout>

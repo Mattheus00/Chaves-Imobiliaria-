@@ -1,0 +1,35 @@
+---
+const whatsapp =
+  Astro.locals.runtime?.env?.PUBLIC_WHATSAPP_NUMBER ||
+  import.meta.env.PUBLIC_WHATSAPP_NUMBER ||
+  "";
+const contactHref = whatsapp
+  ? `https://wa.me/${whatsapp.replace(/\D/g, "")}`
+  : "https://www.instagram.com/chavesimoveis_mg/";
+---
+
+<div class="mast bg-primary text-white">
+  <header class="head wrap flex items-center justify-between gap-6 min-h-[96px] border-b border-white/20 md:min-h-[104px]">
+    <a class="brand shrink-0" href="/">
+      <img
+        src="/logo.png"
+        alt="Chaves Imóveis — Empreendimentos Imobiliários"
+        width="200"
+        height="54"
+        class="h-auto w-[168px] md:w-[200px]"
+      />
+    </a>
+
+    <nav
+      class="hidden md:flex gap-[clamp(18px,3.2vw,52px)] text-base font-medium"
+      aria-label="Navegação principal"
+    >
+      <a class="hover:underline underline-offset-[6px]" href="/imoveis">Imóveis</a>
+      <a class="hover:underline underline-offset-[6px]" href="/#sobre">A imobiliária</a>
+      <a class="hover:underline underline-offset-[6px]" href="/#contato">Contato</a>
+    </nav>
+    <a class="btn btn-outline !min-h-[48px] !px-6 text-[15px]" href={contactHref} target="_blank" rel="noopener">
+      Fale conosco <b class="text-[21px] leading-none font-normal" aria-hidden="true">↗</b>
+    </a>
+  </header>
+</div>

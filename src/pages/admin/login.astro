@@ -1,0 +1,43 @@
+---
+import "@web/styles/global.css";
+import LoginForm from "@web/components/admin/LoginForm";
+
+const next = Astro.url.searchParams.get("next") || "/admin";
+const csrfToken = Astro.locals.csrfToken;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#001737" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <title>Login | Admin Chaves Imóveis</title>
+  </head>
+  <body class="min-h-screen bg-primary text-white">
+    <main class="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-12">
+      <div class="mb-10 text-center">
+        <img
+          src="/logo.png"
+          alt="Chaves Imóveis"
+          width="220"
+          height="60"
+          class="mx-auto mb-6 h-auto w-[220px]"
+        />
+        <h1 class="font-serif text-4xl tracking-tight">Área administrativa</h1>
+        <p class="mt-2 text-sm text-texto-soft">Acesso restrito aos funcionários</p>
+      </div>
+      <div class="rounded-lg border border-white/15 bg-background p-6 text-primary shadow-finder">
+        <LoginForm client:load csrfToken={csrfToken} nextPath={next} />
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #001737;
+  --secondary: #d6b069;
+  --accent: #a5782a;
+  --background: #faf9f6;
+  --texto: #515f70;
+  --linha: #d9d9d5;
+  --pad: clamp(20px, 5.1vw, 88px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 22px;
+  }
+
+  body {
+    @apply bg-background text-primary font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal tracking-tight;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #a5782a;
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(calc(100% - 2 * var(--pad)), 1560px);
+    margin-inline: auto;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-4 border border-transparent px-[21px] min-h-[45px] text-sm font-semibold leading-tight rounded-[5px] transition;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-gold {
+    @apply bg-secondary text-primary;
+  }
+
+  .btn-gold:hover {
+    @apply bg-secondary-hover;
+  }
+
+  .btn-outline {
+    border-color: #ffffff69;
+    @apply text-white;
+  }
+
+  .btn-outline:hover {
+    background: #ffffff12;
+  }
+
+  .btn-navy {
+    @apply bg-primary text-white;
+  }
+
+  .btn-navy:hover {
+    @apply bg-primary-hover;
+  }
+
+  .kicker {
+    @apply flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-texto-muted;
+  }
+
+  .kicker::before,
+  .place::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: var(--secondary);
+  }
+
+  .place {
+    @apply flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.17em] text-secondary;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-marker::before {
+    content: "▸";
+    display: inline-block;
+    font-size: 0.85rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  details[open] > summary .faq-marker::before {
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

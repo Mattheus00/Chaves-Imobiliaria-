@@ -1,0 +1,64 @@
+---
+const whatsapp =
+  Astro.locals.runtime?.env?.PUBLIC_WHATSAPP_NUMBER ||
+  import.meta.env.PUBLIC_WHATSAPP_NUMBER ||
+  "";
+const contactHref = whatsapp
+  ? `https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Olá! Gostaria de marcar uma visita.")}`
+  : "https://www.instagram.com/chavesimoveis_mg/";
+const contactLabel = whatsapp ? "Conversar no WhatsApp" : "Conversar no Instagram";
+const year = new Date().getFullYear();
+---
+
+<footer class="foot bg-primary text-white" id="contato">
+  <div class="wrap py-[clamp(36px,5vw,72px)]">
+    <div class="foot-in flex flex-col gap-8 md:flex-row md:items-center md:gap-10">
+      <img
+        class="seal h-[72px] w-[72px] shrink-0 rounded-full md:h-[90px] md:w-[90px]"
+        src="/logo-seal.png"
+        alt="Logo Chaves Imóveis"
+        width="90"
+        height="90"
+      />
+      <div class="min-w-0 flex-1">
+        <h2 class="font-serif text-[clamp(30px,3.5vw,58px)] leading-tight tracking-tight">
+          Vamos marcar uma visita?
+        </h2>
+        <p class="mt-2 max-w-[42ch] text-[15px] leading-relaxed text-texto-soft">
+          Fale com a equipe da Chaves Imóveis em Conceição do Mato Dentro · MG.
+          Tire dúvidas, confirme disponibilidade e agende o melhor horário.
+        </p>
+      </div>
+      <div class="flex w-full flex-col gap-3 md:ml-auto md:w-auto md:items-end">
+        <a
+          class="btn btn-gold w-full md:w-auto"
+          href={contactHref}
+          target="_blank"
+          rel="noopener"
+        >
+          {contactLabel}
+          <b class="text-[19px] font-normal leading-none" aria-hidden="true">↗</b>
+        </a>
+        <a
+          class="text-sm text-texto-soft underline underline-offset-4 hover:text-white"
+          href="https://www.instagram.com/chavesimoveis_mg/"
+          target="_blank"
+          rel="noopener"
+        >
+          @chavesimoveis_mg
+        </a>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm text-texto-soft sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} Chaves Imóveis. Todos os direitos reservados.</p>
+      <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Rodapé">
+        <a class="hover:text-white" href="/imoveis">Imóveis</a>
+        <a class="hover:text-white" href="/#sobre">A imobiliária</a>
+        <a class="hover:text-white" href="/#contato">Contato</a>
+      </nav>
+    </div>
+  </div>
+</footer>

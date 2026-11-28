@@ -1,0 +1,45 @@
+---
+import MotionCard from "./MotionCard";
+import { formatPrice, mediaUrl, propertyTag, specsLine } from "@web/lib/format";
+import type { PropertyWithCoverDto } from "@shared/dto";
+
+interface Props {
+  property: PropertyWithCoverDto;
+  index?: number;
+}
+
+const { property, index = 0 } = Astro.props;
+const imgSrc = property.coverKey ? mediaUrl(property.coverKey) : "/hero.webp";
+---
+
+<MotionCard client:visible index={index} className="h-full">
+  <a class="card group block text-left text-inherit no-underline" href={`/imoveis/${property.slug}`}>
+    <span class="frame relative block aspect-[1.49] overflow-hidden rounded-[5px] bg-[#d7d7d1]">
+      <img
+        src={imgSrc}
+        alt={`Foto de ${property.title}`}
+        width="640"
+        height="430"
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition-transform duration-400 group-hover:scale-[1.035]"
+      />
+      <span class="tag absolute left-3 top-3 rounded-[3px] bg-primary px-2.5 py-1 text-[11px] font-semibold text-white">
+        {propertyTag(property)}
+      </span>
+    </span>
+    <strong class="cardtitle mt-4 mb-1.5 block font-serif text-[clamp(24px,2.3vw,39px)] font-normal leading-[1.12] tracking-tight">
+      {property.title}
+    </strong>
+    <span class="spec block text-sm text-texto">{specsLine(property)}</span>
+    <span class="price mt-3.5 flex items-center justify-between border-t border-linha pt-3 font-semibold">
+      <span>{formatPrice(property.price, property.purpose)}</span>
+      <i
+        class="not-italic rounded-full border border-linha px-2 py-1.5 text-sm transition group-hover:border-secondary group-hover:bg-secondary"
+        aria-hidden="true"
+      >
+        →
+      </i>
+    </span>
+  </a>
+</MotionCard>

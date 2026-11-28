@@ -1,0 +1,216 @@
+---
+import BaseLayout from "@web/layouts/BaseLayout.astro";
+import PropertyCard from "@web/components/public/PropertyCard.astro";
+import { FadeIn, ScaleIn } from "@web/components/public/HeroMotion";
+import { getDb } from "@server/config/env";
+import { listNeighborhoods, listProperties } from "@server/modules/properties";
+
+const db = getDb(Astro);
+const { items: featured } = await listProperties(db, {
+  featuredOnly: true,
+  pageSize: 6,
+});
+const neighborhoods = await listNeighborhoods(db);
+---
+
+<BaseLayout>
+  <div class="mast bg-primary text-white">
+    <section class="intro wrap py-8 md:pb-12 md:pt-[clamp(34px,4.2vw,64px)]" aria-labelledby="titulo">
+      <FadeIn client:load>
+        <h1 id="titulo" class="font-serif text-[clamp(40px,8.5vw,84px)] font-normal leading-[0.98] tracking-[-0.055em]">
+          Seu lugar<br /><em class="not-italic text-secondary-soft">entre as serras.</em>
+        </h1>
+      </FadeIn>
+    </section>
+    <div class="cover wrap">
+      <ScaleIn client:load>
+        <img
+          class="panorama block h-[245px] w-full rounded-t-[7px] object-cover object-[65%_center] md:h-[clamp(280px,31.5vw,520px)] md:object-[center_58%]"
+          src="/hero.webp"
+          alt="Fachada de uma casa térrea com varanda aberta para o jardim."
+          width="1600"
+          height="520"
+          fetchpriority="high"
+        />
+      </ScaleIn>
+    </div>
+  </div>
+
+  <main id="conteudo">
+    <div class="find-zone bg-gradient-to-b from-primary from-50% to-background to-50%">
+      <form class="finder wrap relative z-[1] grid grid-cols-1 items-center gap-0 rounded-b-[7px] border border-linha bg-white p-4 shadow-finder md:grid-cols-[1.35fr_1fr_1.05fr_auto] md:p-5" action="/imoveis" method="get" aria-label="Buscar imóveis" id="busca">
+        <label class="field flex min-w-0 flex-col border-b border-linha pb-3 md:border-b-0 md:border-l-0 md:pb-0 md:pr-4">
+          <span class="mb-1 text-[11px] uppercase tracking-wider text-texto">Localização</span>
+          <select name="neighborhood" class="border-0 bg-transparent p-0 text-[15px] font-semibold">
+            <option value="">Conceição do Mato Dentro, MG</option>
+            {neighborhoods.map((n) => <option value={n}>{n}</option>)}
+          </select>
+        </label>
+        <label class="field flex min-w-0 flex-col border-b border-linha py-3 md:border-b-0 md:border-l md:border-linha md:px-4 md:py-0">
+          <span class="mb-1 text-[11px] uppercase tracking-wider text-texto">Tipo de imóvel</span>
+          <select name="type" class="border-0 bg-transparent p-0 text-[15px] font-semibold">
+            <option value="">Casas e lotes</option>
+            <option value="casa">Casas</option>
+            <option value="apartamento">Apartamentos</option>
+            <option value="terreno">Terrenos / Lotes</option>
+            <option value="comercial">Comercial</option>
+          </select>
+        </label>
+        <label class="field flex min-w-0 flex-col border-b border-linha py-3 md:border-b-0 md:border-l md:border-linha md:px-4 md:py-0">
+          <span class="mb-1 text-[11px] uppercase tracking-wider text-texto">Faixa de preço</span>
+          <select name="maxPrice" class="border-0 bg-transparent p-0 text-[15px] font-semibold">
+            <option value="">Qualquer valor</option>
+            <option value="300000">Até R$ 300 mil</option>
+            <option value="600000">Até R$ 600 mil</option>
+            <option value="1000000">Até R$ 1 milhão</option>
+          </select>
+        </label>
+        <button class="btn btn-gold mt-3 w-full md:mt-0 md:w-auto" type="submit">
+          Buscar imóveis <b class="text-[19px] font-normal" aria-hidden="true">→</b>
+        </button>
+      </form>
+    </div>
+
+    <section class="collections wrap py-[clamp(44px,6.3vw,104px)]" id="imoveis" aria-labelledby="catalogo">
+      <div class="section-head mb-6 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <div class="kicker mb-3">Catálogo de venda</div>
+          <h2 id="catalogo" class="font-serif text-[clamp(42px,4.2vw,73px)] leading-[1.05] tracking-tight">
+            Imóveis em destaque
+          </h2>
+          <p class="sub mt-2.5 text-sm text-texto">
+            Seleção com fotos, valores e características atualizadas.
+          </p>
+        </div>
+        <a href="/imoveis" class="text-sm font-semibold text-primary underline underline-offset-4">
+          Ver todos
+        </a>
+      </div>
+
+      {
+        featured.length ? (
+          <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-[clamp(16px,2.3vw,38px)]">
+            {featured.map((property, i) => (
+              <PropertyCard property={property} index={i} />
+            ))}
+          </div>
+        ) : (
+          <div class="empty py-6">
+            <p class="mb-3 text-texto">Nenhum imóvel em destaque no momento.</p>
+            <a href="/imoveis" class="btn btn-navy">Ver catálogo</a>
+          </div>
+        )
+      }
+    </section>
+
+    <section
+      class="about border-t border-linha bg-background py-[clamp(48px,6vw,96px)]"
+      id="sobre"
+      aria-labelledby="sobre-titulo"
+    >
+      <div class="wrap grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div>
+          <div class="kicker mb-3">Chaves Imóveis</div>
+          <h2
+            id="sobre-titulo"
+            class="font-serif text-[clamp(36px,4vw,64px)] leading-[1.05] tracking-tight"
+          >
+            Antes da visita
+          </h2>
+          <p class="mt-5 max-w-[36ch] text-[clamp(16px,1.2vw,18px)] leading-relaxed text-texto">
+            Atendimento próximo, com foco em Conceição do Mato Dentro e região.
+            A gente ajuda a filtrar opções reais antes de você sair de casa.
+          </p>
+
+          <ol class="mt-8 space-y-5 border-t border-linha pt-8">
+            <li class="grid grid-cols-[auto_1fr] gap-4">
+              <span class="font-serif text-2xl text-secondary" aria-hidden="true">01</span>
+              <div>
+                <p class="font-semibold text-primary">Escolha no catálogo</p>
+                <p class="mt-1 text-sm leading-relaxed text-texto">
+                  Veja fotos, valores e características dos imóveis disponíveis.
+                </p>
+              </div>
+            </li>
+            <li class="grid grid-cols-[auto_1fr] gap-4">
+              <span class="font-serif text-2xl text-secondary" aria-hidden="true">02</span>
+              <div>
+                <p class="font-semibold text-primary">Fale com a equipe</p>
+                <p class="mt-1 text-sm leading-relaxed text-texto">
+                  Confirme disponibilidade, documentação e condições atuais.
+                </p>
+              </div>
+            </li>
+            <li class="grid grid-cols-[auto_1fr] gap-4">
+              <span class="font-serif text-2xl text-secondary" aria-hidden="true">03</span>
+              <div>
+                <p class="font-semibold text-primary">Agende a visita</p>
+                <p class="mt-1 text-sm leading-relaxed text-texto">
+                  Combinamos o melhor horário para conhecer o imóvel com calma.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <a
+            href="#contato"
+            class="mt-8 inline-flex items-center gap-3 border-b border-secondary/45 pb-0.5 text-sm font-semibold text-primary"
+          >
+            Marcar uma conversa <b class="text-[19px] font-normal text-secondary" aria-hidden="true">↓</b>
+          </a>
+        </div>
+
+        <div>
+          <p class="mb-6 max-w-[54ch] text-[clamp(16px,1.2vw,18px)] leading-relaxed text-texto">
+            Uma varanda para reunir a família, um quintal maior ou um lote para
+            começar do zero. Conte à equipe o que faz diferença na sua escolha.
+          </p>
+
+          <div class="faq divide-y divide-linha border-y border-linha">
+            <details class="group py-4" open>
+              <summary class="faq-summary flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-primary">
+                Como consultar a disponibilidade?
+                <span class="faq-marker text-secondary" aria-hidden="true"></span>
+              </summary>
+              <p class="mt-3 max-w-[52ch] text-sm leading-relaxed text-texto">
+                Envie o nome do imóvel pelo WhatsApp ou Instagram da Chaves
+                Imóveis. A equipe confirma as opções disponíveis e os valores
+                atuais.
+              </p>
+            </details>
+            <details class="group py-4">
+              <summary class="faq-summary flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-primary">
+                Como combinar uma visita?
+                <span class="faq-marker text-secondary" aria-hidden="true"></span>
+              </summary>
+              <p class="mt-3 max-w-[52ch] text-sm leading-relaxed text-texto">
+                Indique a casa ou o lote de seu interesse e os dias em que você
+                pode visitar. A equipe combina os detalhes com você.
+              </p>
+            </details>
+            <details class="group py-4">
+              <summary class="faq-summary flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-primary">
+                Vocês trabalham só com venda?
+                <span class="faq-marker text-secondary" aria-hidden="true"></span>
+              </summary>
+              <p class="mt-3 max-w-[52ch] text-sm leading-relaxed text-texto">
+                Não. O catálogo inclui imóveis à venda e para alugar — casas,
+                apartamentos, terrenos e pontos comerciais na região.
+              </p>
+            </details>
+            <details class="group py-4">
+              <summary class="faq-summary flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-primary">
+                Preciso levar documentação na visita?
+                <span class="faq-marker text-secondary" aria-hidden="true"></span>
+              </summary>
+              <p class="mt-3 max-w-[52ch] text-sm leading-relaxed text-texto">
+                Na primeira visita, não. Se avançar na negociação, a equipe
+                orienta quais documentos serão necessários em cada etapa.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

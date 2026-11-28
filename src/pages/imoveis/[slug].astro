@@ -1,0 +1,163 @@
+---
+import BaseLayout from "@web/layouts/BaseLayout.astro";
+import Gallery from "@web/components/public/Gallery";
+import PropertyFeatures from "@/components/PropertyFeatures.astro";
+import { getDb, siteUrl, whatsappNumber } from "@server/config/env";
+import { getPropertyBySlug } from "@server/modules/properties";
+import { HIDDEN_STATUSES } from "@shared/constants";
+import {
+  formatArea,
+  formatPrice,
+  mediaUrl,
+  purposeLabel,
+  statusLabel,
+  typeLabel,
+  whatsappUrl,
+} from "@web/lib/format";
+
+const slug = Astro.params.slug!;
+const db = getDb(Astro);
+const result = await getPropertyBySlug(db, slug);
+
+if (
+  !result ||
+  (HIDDEN_STATUSES as readonly string[]).includes(result.property.status)
+) {
+  Astro.response.status = 404;
+}
+
+const property = result?.property;
+const photos = result?.photos ?? [];
+const cover = photos.find((p) => p.isCover) || photos[0];
+const ogImage = cover ? mediaUrl(cover.r2Key) : "/hero.webp";
+const phone = whatsappNumber(Astro);
+const message = property
+  ? `Olá! Tenho interesse no imóvel "${property.title}" (${siteUrl(Astro)}/imoveis/${property.slug}).`
+  : "";
+const wa = phone ? whatsappUrl(phone, message) : "https://www.instagram.com/chavesimoveis_mg/";
+---
+
+{
+  !property ? (
+    <BaseLayout title="Imóvel não encontrado | Chaves Imóveis" noIndex>
+      <main class="wrap property-page py-10 md:py-16" id="conteudo">
+        <a class="mb-6 inline-flex items-center gap-2 text-sm font-semibold" href="/imoveis">
+          <span aria-hidden="true">←</span> Voltar para imóveis
+        </a>
+        <h1 class="font-serif text-[clamp(42px,5.3vw,82px)]">Imóvel não encontrado</h1>
+        <p class="mt-4 text-texto">Confira os imóveis disponíveis no catálogo da Chaves Imóveis.</p>
+        <a href="/imoveis" class="btn btn-navy mt-6">Ver catálogo</a>
+      </main>
+    </BaseLayout>
+  ) : (
+    <BaseLayout
+      title={`${property.title} | Chaves Imóveis`}
+      description={property.description.slice(0, 160)}
+      ogImage={ogImage}
+      ogType="article"
+    >
+      <main class="wrap property-page py-9 md:pb-22" id="conteudo">
+        <a class="mb-2 inline-flex items-center gap-2 text-sm font-semibold" href="/imoveis">
+          <span aria-hidden="true">←</span> Voltar para imóveis
+        </a>
+        <header class="property-heading py-8">
+          <p class="kicker mb-3">
+            {typeLabel(property.type)} · {purposeLabel(property.purpose)}
+          </p>
+          <h1 class="font-serif text-[clamp(42px,5.3vw,82px)] leading-[1.05] tracking-tight">
+            {property.title}
+          </h1>
+          <p class="property-location mt-2.5 text-texto">
+            {property.neighborhood}, {property.city}
+          </p>
+        </header>
+
+        <div class="property-layout grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(280px,346px)] md:gap-8">
+          <section class="property-gallery min-w-0 md:col-start-1 md:row-start-1">
+            <Gallery
+              client:load
+              photos={photos.map((p) => ({
+                id: p.id,
+                src: mediaUrl(p.r2Key),
+                alt: `Foto de ${property.title}`,
+              }))}
+            />
+          </section>
+
+          <aside class="property-summary h-fit rounded-lg border border-linha bg-white p-6 md:col-start-2 md:row-span-2">
+            <span class="hint text-xs text-texto">
+              {property.purpose === "venda" ? "Valor de venda" : "Valor do aluguel"}
+            </span>
+            <strong class="amount mt-1 mb-5 block font-serif text-[clamp(29px,3vw,43px)] font-normal tracking-tight">
+              {formatPrice(property.price, property.purpose)}
+            </strong>
+            <dl class="property-facts mb-6 border-t border-linha pt-1.5">
+              <div class="flex justify-between gap-3 border-b border-linha py-2.5 text-sm">
+                <dt class="text-texto">Status</dt>
+                <dd class="m-0 text-right font-semibold">{statusLabel(property.status)}</dd>
+              </div>
+              <div class="flex justify-between gap-3 border-b border-linha py-2.5 text-sm">
+                <dt class="text-texto">Tipo</dt>
+                <dd class="m-0 text-right font-semibold">{typeLabel(property.type)}</dd>
+              </div>
+              {property.type !== "terreno" && (
+                <>
+                  <div class="flex justify-between gap-3 border-b border-linha py-2.5 text-sm">
+                    <dt class="text-texto">Quartos</dt>
+                    <dd class="m-0 text-right font-semibold">{property.bedrooms}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-b border-linha py-2.5 text-sm">
+                    <dt class="text-texto">Banheiros</dt>
+                    <dd class="m-0 text-right font-semibold">{property.bathrooms}</dd>
+                  </div>
+                  <div class="flex justify-between gap-3 border-b border-linha py-2.5 text-sm">
+                    <dt class="text-texto">Vagas</dt>
+                    <dd class="m-0 text-right font-semibold">{property.parking}</dd>
+                  </div>
+                </>
+              )}
+              <div class="flex justify-between gap-3 border-b border-linha py-2.5 text-sm">
+                <dt class="text-texto">Área</dt>
+                <dd class="m-0 text-right font-semibold">{formatArea(property.areaM2)}</dd>
+              </div>
+            </dl>
+            <a class="btn btn-gold w-full" href={wa} target="_blank" rel="noopener">
+              Consultar no WhatsApp <span aria-hidden="true">↗</span>
+            </a>
+            <p class="hint mt-3 text-xs text-texto">
+              Informe o nome do imóvel para consultar disponibilidade ou combinar uma visita.
+            </p>
+          </aside>
+
+          <div class="property-info grid gap-8 md:col-start-1 md:row-start-2">
+            <section class="border-t border-linha pt-6">
+              <h2 class="mb-3 font-serif text-[clamp(30px,3.3vw,48px)]">Sobre o imóvel</h2>
+              <PropertyFeatures
+                area={property.areaM2}
+                quartos={property.type !== "terreno" ? property.bedrooms : undefined}
+                banheiros={property.type !== "terreno" ? property.bathrooms : undefined}
+                vagas={property.type !== "terreno" ? property.parking : undefined}
+                publicadoEm={property.createdAt}
+              />
+              <p class="max-w-[66ch] whitespace-pre-line text-texto">{property.description}</p>
+            </section>
+            <section class="border-t border-linha pt-6">
+              <h2 class="mb-3 font-serif text-[clamp(30px,3.3vw,48px)]">Localização</h2>
+              <p class="text-texto">
+                {property.neighborhood}, {property.city} — MG
+              </p>
+              <a
+                class="map-link mt-3 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${property.neighborhood}, ${property.city}, MG`)}`}
+                target="_blank"
+                rel="noopener"
+              >
+                Ver no mapa <span aria-hidden="true">↗</span>
+              </a>
+            </section>
+          </div>
+        </div>
+      </main>
+    </BaseLayout>
+  )
+}
